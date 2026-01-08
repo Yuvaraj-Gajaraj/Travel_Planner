@@ -1,0 +1,472 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TravelPlanner.MainPage"
+    x:Name="RootPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewModels="clr-namespace:TravelPlanner.ViewModels"
+    x:DataType="viewModels:TravelPlannerViewModel"
+    xmlns:maps="clr-namespace:Microsoft.Maui.Controls.Maps;assembly=Microsoft.Maui.Controls.Maps"
+    xmlns:bottom="clr-namespace:Syncfusion.Maui.Toolkit.BottomSheet;assembly=Syncfusion.Maui.Toolkit"
+    xmlns:ai="clr-namespace:Syncfusion.Maui.AIAssistView;assembly=Syncfusion.Maui.AIAssistView"
+    xmlns:calendar="clr-namespace:Syncfusion.Maui.Calendar;assembly=Syncfusion.Maui.Calendar"
+    xmlns:chips="clr-namespace:Syncfusion.Maui.Toolkit.Chips;assembly=Syncfusion.Maui.Toolkit"
+    xmlns:listView="clr-namespace:Syncfusion.Maui.ListView;assembly=Syncfusion.Maui.ListView"
+    xmlns:editors="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
+    xmlns:core="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
+    xmlns:button="clr-namespace:Syncfusion.Maui.Toolkit.Buttons;assembly=Syncfusion.Maui.Toolkit"
+    xmlns:syncTheme="clr-namespace:Syncfusion.Maui.Themes;assembly=Syncfusion.Maui.Core"
+    xmlns:conv="clr-namespace:TravelPlanner.Converters"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+    xmlns:models="clr-namespace:TravelPlanner.Models"
+    Title="Travel Planner">
+
+    <ContentPage.Resources>
+        <syncTheme:SyncfusionThemeDictionary>
+            <syncTheme:SyncfusionThemeDictionary.MergedDictionaries>
+                <ResourceDictionary>
+                    <x:String x:Key="SfAIAssistViewTheme">CustomTheme</x:String>
+                    <!-- Editor -->
+                    <Color x:Key="SfAIAssistViewEditorPlaceholderTextColor">#73623c</Color>
+                    <Color x:Key="SfAIAssistViewEditorTextColor">#73623c</Color>
+                    <Color x:Key="SfAIAssistViewEditorBackground">#ffeac3</Color>
+                    <Color x:Key="SfAIAssistViewEditorStroke">#73623c</Color>
+                    <FontAttributes x:Key="SfAIAssistViewEditorFontAttributes">Bold</FontAttributes>
+                    <x:Double x:Key="SfAIAssistViewEditorFontSize">16</x:Double>
+                    <!-- Request Bubble-->
+                    <Color x:Key="SfAIAssistViewRequestItemBackground">#ffeac3</Color>
+                    <!-- Response Bubble-->
+                    <Color x:Key="SfAIAssistViewResponseItemBackground">#ffeac3</Color>
+                    <!-- Suggestion Chips -->
+                    <Color x:Key="SfAIAssistViewSuggestionItemBackground">#ffeac3</Color>
+                    <!-- Action Buttons-->
+                    <Color x:Key="SfAIAssistViewActionButtonBackground">#ffeac3</Color>
+                    <Color x:Key="SfAIAssistViewActionButtonIconColor">#b7a27a</Color>
+                <Color x:Key="SfAIAssistViewActionButtonViewTextColor">#b7a27a</Color>
+                <Color x:Key="SfAIAssistViewActionButtonsPopupBackground">#ffeac3</Color>
+                </ResourceDictionary>
+            </syncTheme:SyncfusionThemeDictionary.MergedDictionaries>
+        </syncTheme:SyncfusionThemeDictionary>
+        <conv:EqualsConverter x:Key="EqualsConverter"/>
+        <conv:InverseBoolConverter x:Key="InverseBoolConverter"/>
+        <LinearGradientBrush x:Key="AiGradient"
+                             StartPoint="0,0"
+                             EndPoint="1,1">
+            <GradientStop Color="#7B61FF"
+                          Offset="0"/>
+            <GradientStop Color="#00B3FF"
+                          Offset="1"/>
+        </LinearGradientBrush>
+        <Style x:Key="CardFrameStyle"
+               TargetType="Frame">
+            <Setter Property="CornerRadius"
+                    Value="16"/>
+            <Setter Property="HasShadow"
+                    Value="True"/>
+            <Setter Property="Margin"
+                    Value="0,8"/>
+            <Setter Property="Padding"
+                    Value="12"/>
+            <Setter Property="BackgroundColor"
+                    Value="White"/>
+        </Style>
+    </ContentPage.Resources>
+
+    <ContentPage.Content>
+        <OnIdiom x:TypeArguments="View">
+            <OnIdiom.Phone>
+                <Grid>
+                    <!-- Phone: Fullscreen map -->
+                    <maps:Map x:Name="MainMap"
+                              IsShowingUser="true"
+                              MapType="Street"
+                              VerticalOptions="FillAndExpand"
+                              HorizontalOptions="FillAndExpand"/>
+
+                    <!-- Drawer toggle -->
+                    <Frame x:Name="HamburgerFrame"
+                           Padding="8"
+                           CornerRadius="5"
+                           HasShadow="True"
+                           BackgroundColor="Transparent"
+                           HorizontalOptions="End"
+                           VerticalOptions="Start"
+                           Margin="12"
+                           ZIndex="15">
+                        <Label Text="✈️"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#fff7e7">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnDrawerToggle"/>
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Frame>
+
+                    <!-- Floating AI button -->
+                    <Frame x:Name="AiButton"
+                           CornerRadius="15"
+                           Padding="16,12"
+                           HasShadow="True"
+                           HorizontalOptions="Center"
+                           VerticalOptions="End"
+                           Margin="20"
+                           TranslationY="-10"
+                           ZIndex="10">
+                        <Frame.Background>
+                            <StaticResource Key="AiGradient"/>
+                        </Frame.Background>
+                        <Label Text="Build trip with AI"
+                               TextColor="#fff7e7"
+                               FontAttributes="Bold"/>
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAiButtonTapped"/>
+                        </Frame.GestureRecognizers>
+                    </Frame>
+
+                    <!-- BottomSheet (persistent) -->
+                    <bottom:SfBottomSheet x:Name="BottomSheet"
+                                          IsOpen="False"
+                                          Background="#fff7e7"
+                                          OverlayColor="LightBlue"
+                                          AllowedState="HalfExpanded"
+                                          HalfExpandedRatio="0.7"
+                                          ShowGrabber="True"
+                                          CornerRadius="24"
+                                          ContentPadding="15"
+                                          StateChanged="OnStateChanged"
+                                          InputTransparent="True"
+                                          ZIndex="21">
+                        <bottom:SfBottomSheet.BottomSheetContent>
+                            <Grid RowDefinitions="Auto,*" Padding="12">
+                                <!-- Header with restart button -->
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="0,0,0,8" ZIndex="2">
+                                    <Label Text="Trip Assistant"
+                                           FontAttributes="Bold"
+                                           FontSize="16"
+                                           VerticalOptions="Center"
+                                           TextColor="#73623c"/>
+                                    <Button Grid.Column="1"
+                                            Text="+"
+                                            FontSize="18"
+                                            WidthRequest="30"
+                                            HeightRequest="30"
+                                            CornerRadius="18"
+                                            BackgroundColor="#73623c"
+                                            TextColor="#fff7e7"
+                                            VerticalOptions="Center"
+                                            HorizontalOptions="End"
+                                            IsVisible="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Done}"
+                                            Clicked="OnRestartTripClicked"/>
+                                </Grid>
+
+                                <!-- Conversation -->
+                                <Border Grid.Row="1" StrokeThickness="0" HeightRequest="460" BackgroundColor="#fff7e7" CornerRadius="16" Margin="0,70,0,0" Padding="0">
+                                    <ai:SfAIAssistView x:Name="AssistView"
+                                                       Grid.Row="0"
+                                                       AssistItems="{Binding AssistItems}"
+                                                       RequestCommand="{Binding Source={x:Reference RootPage}, Path=AssistRequestCommand}"
+                                                       ShowHeader="False"
+                                                       Background="#fff7e7"
+                                                       ShowResponseLoader="True"
+                                                       EnableStopResponding="False"
+                                                       HeaderText="Let's plan your trip step by step."
+                                                       Suggestions="{Binding Suggestions}"
+                                                       InputTransparent="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Done}">
+                                    </ai:SfAIAssistView>
+                                </Border>
+                            </Grid>
+                        </bottom:SfBottomSheet.BottomSheetContent>
+                    </bottom:SfBottomSheet>
+
+                    <!-- Right Drawer (slides over) -->
+                    <Grid x:Name="RightDrawer"
+                          Background="#fff7e7"
+                          Padding="16"
+                          HorizontalOptions="FillAndExpand"
+                          VerticalOptions="FillAndExpand"
+                          TranslationX="0"
+                          ZIndex="50">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid ColumnDefinitions="Auto,*" Grid.Row="0" Padding="4,0">
+                            <Button Grid.Column="0" Text="➤" BackgroundColor="Transparent" TextColor="#73623c" Padding="10,6" FontSize="24" Clicked="OnDrawerButtonClicked" VerticalOptions="Start"/>
+                            <Label Grid.Column="1" Text="Trip Summary" TextColor="#73623c" Padding="10,6" FontAttributes="Bold" FontSize="18" VerticalOptions="Start" HorizontalOptions="Center"/>
+                        </Grid>
+                        <Label Grid.Row="1" HorizontalOptions="Center" Text="{Binding Destination}" FontAttributes="Bold" FontSize="22" TextColor="#73623c" Margin="0,8,0,0"/>
+                        <Grid Grid.Row="2" HeightRequest="220" Margin="0,8,0,8">
+                            <maps:Map x:Name="SummaryMap" IsShowingUser="false" MapType="Street" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand"/>
+                        </Grid>
+                        <ScrollView Grid.Row="3" Background="#fff7e7">
+                            <VerticalStackLayout Spacing="8">
+                                <ScrollView Grid.Row="3" IsVisible="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Done}">
+                                    <VerticalStackLayout Spacing="12">
+                                        <Label Text="{Binding DestinationSummary}" FontAttributes="Bold" TextColor="#73623c"/>
+                                        <Label Text="Top Places" FontAttributes="Bold" TextColor="#73623c"/>
+                                        <listView:SfListView ItemsSource="{Binding TopPlaces}" ItemSize="120" SelectionBackground="#ffeac3">
+                                            <listView:SfListView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:PlaceCard">
+                                                    <Grid ColumnDefinitions="120,*,Auto" Padding="8" ColumnSpacing="8">
+                                                        <Image Grid.Column="0" Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="100" WidthRequest="120"/>
+                                                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" TextColor="#73623c"/>
+                                                            <Label Text="{Binding Address}" LineBreakMode="TailTruncation" MaxLines="2" TextColor="#73623c"/>
+                                                            <editors:SfRating Value="{Binding Rating}" IsReadOnly="True" ItemSize="16">
+                                                                <editors:SfRating.RatingSettings>
+                                                                    <editors:RatingSettings RatedFill="Yellow" UnratedFill="Gray" RatedStroke="Orange" UnratedStroke="Gray" RatedStrokeThickness="2" UnratedStrokeThickness="2"/>
+                                                                </editors:SfRating.RatingSettings>
+                                                            </editors:SfRating>
+                                                        </VerticalStackLayout>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </listView:SfListView.ItemTemplate>
+                                        </listView:SfListView>
+
+                                        <Label Text="Hotels" FontAttributes="Bold" TextColor="#73623c"/>
+                                        <listView:SfListView ItemsSource="{Binding Hotels}" ItemSize="120">
+                                            <listView:SfListView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:PlaceCard">
+                                                    <Grid ColumnDefinitions="120,*,Auto" Padding="8" ColumnSpacing="8">
+                                                        <Image Grid.Column="0" Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="100" WidthRequest="120"/>
+                                                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" TextColor="#73623c"/>
+                                                            <Label Text="{Binding Address}" LineBreakMode="TailTruncation" MaxLines="2" TextColor="#73623c"/>
+                                                            <editors:SfRating Value="{Binding Rating}" IsReadOnly="True" ItemSize="16">
+                                                                <editors:RatingSettings>
+                                                                    <editors:RatingSettings RatedFill="Yellow" UnratedFill="Gray" RatedStroke="Orange" UnratedStroke="Gray" RatedStrokeThickness="2" UnratedStrokeThickness="2"/>
+                                                                </editors:RatingSettings>
+                                                            </editors:SfRating>
+                                                        </VerticalStackLayout>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </listView:SfListView.ItemTemplate>
+                                        </listView:SfListView>
+
+                                        <Label Text="Food Spots" FontAttributes="Bold" TextColor="#73623c"/>
+                                        <listView:SfListView ItemsSource="{Binding FoodSpots}" ItemSize="120">
+                                            <listView:SfListView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:PlaceCard">
+                                                    <Grid ColumnDefinitions="120,*,Auto" Padding="8" ColumnSpacing="8">
+                                                        <Image Grid.Column="0" Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="100" WidthRequest="120"/>
+                                                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" TextColor="#73623c"/>
+                                                            <Label Text="{Binding Address}" LineBreakMode="TailTruncation" MaxLines="2" TextColor="#73623c"/>
+                                                            <editors:SfRating Value="{Binding Rating}" IsReadOnly="True" ItemSize="16">
+                                                                <editors:SfRating.RatingSettings>
+                                                                    <editors:RatingSettings RatedFill="Yellow" UnratedFill="Gray" RatedStroke="Orange" UnratedStroke="Gray" RatedStrokeThickness="2" UnratedStrokeThickness="2"/>
+                                                                </editors:SfRating.RatingSettings>
+                                                            </editors:SfRating>
+                                                        </VerticalStackLayout>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </listView:SfListView.ItemTemplate>
+                                        </listView:SfListView>
+                                    </VerticalStackLayout>
+                                </ScrollView>
+                                <Label Text="{Binding ConsolidatedDetails}" TextColor="#73623c"/>
+                            </VerticalStackLayout>
+                        </ScrollView>
+                    </Grid>
+
+                    <!-- Date Range Popup Overlay -->
+                    <Grid x:Name="DatePopupOverlay"
+                          IsVisible="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Dates}"
+                          BackgroundColor="#80000000"
+                          HorizontalOptions="FillAndExpand"
+                          VerticalOptions="FillAndExpand"
+                          ZIndex="99">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer/>
+                        </Grid.GestureRecognizers>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Frame CornerRadius="16" Padding="16" HasShadow="True" BackgroundColor="#fff7e7" HorizontalOptions="Center" VerticalOptions="Center" WidthRequest="360">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Select your trip dates" FontAttributes="Bold" FontSize="16"/>
+                                <Label Text="Start date must be after today; end date must be after start date." FontSize="12" TextColor="#666"/>
+                                <calendar:SfCalendar x:Name="TripCalendar"
+                                                     SelectionMode="Range"
+                                                     MinimumDate="{x:Static sys:DateTime.Today}"
+                                                     EnablePastDates="False"
+                                                     SelectionChanged="OnCalendarSelectionChanged"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </Grid>
+                </Grid>
+            </OnIdiom.Phone>
+
+            <OnIdiom.Desktop>
+                <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,400">
+                    <!-- Map spans rows -->
+                    <maps:Map x:Name="MainMapDesktop"
+                              Grid.RowSpan="2"
+                              Grid.Column="0"
+                              IsShowingUser="true"
+                              MapType="Street"
+                              VerticalOptions="FillAndExpand"
+                              HorizontalOptions="FillAndExpand"/>
+
+                    <!-- Desktop AI Panel - Right side permanent panel -->
+                    <Grid Grid.RowSpan="2" Grid.Column="1" x:Name="DesktopAiPanel" Background="#fff7e7" Padding="16">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="0,0,0,8">
+                            <Label Text="Trip Assistant" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" TextColor="#73623c"/>
+                            <Button Grid.Column="1" Text="+" FontSize="18" WidthRequest="30" HeightRequest="30" CornerRadius="18" BackgroundColor="#73623c" TextColor="#fff7e7" VerticalOptions="Center" HorizontalOptions="End" IsVisible="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Done}" Clicked="OnRestartTripClicked"/>
+                        </Grid>
+                        <Border Grid.Row="1" StrokeThickness="0" BackgroundColor="#fff7e7" CornerRadius="16" Padding="0">
+                            <ai:SfAIAssistView x:Name="DesktopAssistView"
+                                               AssistItems="{Binding AssistItems}"
+                                               RequestCommand="{Binding Source={x:Reference RootPage}, Path=AssistRequestCommand}"
+                                               ShowHeader="False"
+                                               Background="#fff7e7"
+                                               ShowResponseLoader="True"
+                                               EnableStopResponding="False"
+                                               HeaderText="Let's plan your trip step by step."
+                                               Suggestions="{Binding Suggestions}"
+                                               InputTransparent="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Done}"/>
+                        </Border>
+                        <core:SfBusyIndicator IsRunning="{Binding IsBusy}" Title="Building your trip..." AnimationType="CircularMaterial" HorizontalOptions="Center" VerticalOptions="Center" Grid.RowSpan="2" IsVisible="{Binding IsBusy}"/>
+                    </Grid>
+
+                    <!-- Right Drawer aligned to panel -->
+                    <Grid x:Name="RightDrawerDesktop" Grid.RowSpan="2" Grid.Column="1" Background="#fff7e7" Padding="16" HorizontalOptions="End" VerticalOptions="FillAndExpand" WidthRequest="400" TranslationX="0" ZIndex="50">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid ColumnDefinitions="Auto,*" Grid.Row="0" Padding="4,0">
+                            <Button Grid.Column="0" Text="➤" BackgroundColor="Transparent" TextColor="#73623c" Padding="10,6" FontSize="24" Clicked="OnDrawerButtonClicked" VerticalOptions="Start"/>
+                            <Label Grid.Column="1" Text="Trip Summary" TextColor="#73623c" Padding="10,6" FontAttributes="Bold" FontSize="18" VerticalOptions="Start" HorizontalOptions="Center"/>
+                        </Grid>
+                        <Label Grid.Row="1" HorizontalOptions="Center" Text="{Binding Destination}" FontAttributes="Bold" FontSize="22" TextColor="#73623c" Margin="0,8,0,0"/>
+                        <Grid Grid.Row="2" HeightRequest="220" Margin="0,8,0,8">
+                            <maps:Map x:Name="SummaryMapDesktop" IsShowingUser="false" MapType="Street" VerticalOptions="FillAndExpand" HorizontalOptions="FillAndExpand"/>
+                        </Grid>
+                        <ScrollView Grid.Row="3" Background="#fff7e7">
+                            <VerticalStackLayout Spacing="8">
+                                <ScrollView Grid.Row="3" IsVisible="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Done}">
+                                    <VerticalStackLayout Spacing="12">
+                                        <Label Text="{Binding DestinationSummary}" FontAttributes="Bold" TextColor="#73623c"/>
+                                        <Label Text="Top Places" FontAttributes="Bold" TextColor="#73623c"/>
+                                        <listView:SfListView ItemsSource="{Binding TopPlaces}" ItemSize="120" SelectionBackground="#ffeac3">
+                                            <listView:SfListView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:PlaceCard">
+                                                    <Grid ColumnDefinitions="120,*,Auto" Padding="8" ColumnSpacing="8">
+                                                        <Image Grid.Column="0" Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="100" WidthRequest="120"/>
+                                                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" TextColor="#73623c"/>
+                                                            <Label Text="{Binding Address}" LineBreakMode="TailTruncation" MaxLines="2" TextColor="#73623c"/>
+                                                            <editors:SfRating Value="{Binding Rating}" IsReadOnly="True" ItemSize="16">
+                                                                <editors:SfRating.RatingSettings>
+                                                                    <editors:RatingSettings RatedFill="Yellow" UnratedFill="Gray" RatedStroke="Orange" UnratedStroke="Gray" RatedStrokeThickness="2" UnratedStrokeThickness="2"/>
+                                                                </editors:SfRating.RatingSettings>
+                                                            </editors:SfRating>
+                                                        </VerticalStackLayout>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </listView:SfListView.ItemTemplate>
+                                        </listView:SfListView>
+
+                                        <Label Text="Hotels" FontAttributes="Bold" TextColor="#73623c"/>
+                                        <listView:SfListView ItemsSource="{Binding Hotels}" ItemSize="120">
+                                            <listView:SfListView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:PlaceCard">
+                                                    <Grid ColumnDefinitions="120,*,Auto" Padding="8" ColumnSpacing="8">
+                                                        <Image Grid.Column="0" Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="100" WidthRequest="120"/>
+                                                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" TextColor="#73623c"/>
+                                                            <Label Text="{Binding Address}" LineBreakMode="TailTruncation" MaxLines="2" TextColor="#73623c"/>
+                                                            <editors:SfRating Value="{Binding Rating}" IsReadOnly="True" ItemSize="16">
+                                                                <editors:SfRating.RatingSettings>
+                                                                    <editors:RatingSettings RatedFill="Yellow" UnratedFill="Gray" RatedStroke="Orange" UnratedStroke="Gray" RatedStrokeThickness="2" UnratedStrokeThickness="2"/>
+                                                                </editors:SfRating.RatingSettings>
+                                                            </editors:SfRating>
+                                                        </VerticalStackLayout>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </listView:SfListView.ItemTemplate>
+                                        </listView:SfListView>
+
+                                        <Label Text="Food Spots" FontAttributes="Bold" TextColor="#73623c"/>
+                                        <listView:SfListView ItemsSource="{Binding FoodSpots}" ItemSize="120">
+                                            <listView:SfListView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:PlaceCard">
+                                                    <Grid ColumnDefinitions="120,*,Auto" Padding="8" ColumnSpacing="8">
+                                                        <Image Grid.Column="0" Source="{Binding ImageUrl}" Aspect="AspectFill" HeightRequest="100" WidthRequest="120"/>
+                                                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" TextColor="#73623c"/>
+                                                            <Label Text="{Binding Address}" LineBreakMode="TailTruncation" MaxLines="2" TextColor="#73623c"/>
+                                                            <editors:SfRating Value="{Binding Rating}" IsReadOnly="True" ItemSize="16">
+                                                                <editors:SfRating.RatingSettings>
+                                                                    <editors:RatingSettings RatedFill="Yellow" UnratedFill="Gray" RatedStroke="Orange" UnratedStroke="Gray" RatedStrokeThickness="2" UnratedStrokeThickness="2"/>
+                                                                </editors:SfRating.RatingSettings>
+                                                            </editors:SfRating>
+                                                        </VerticalStackLayout>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </listView:SfListView.ItemTemplate>
+                                        </listView:SfListView>
+                                    </VerticalStackLayout>
+                                </ScrollView>
+                                <Label Text="{Binding ConsolidatedDetails}" TextColor="#73623c"/>
+                            </VerticalStackLayout>
+                        </ScrollView>
+                    </Grid>
+
+                    <!-- Drawer toggle (adjusted margin for panel) -->
+                    <Frame x:Name="HamburgerFrameDesktop"
+                           Padding="8"
+                           CornerRadius="5"
+                           HasShadow="True"
+                           BackgroundColor="Transparent"
+                           HorizontalOptions="End"
+                           VerticalOptions="Start"
+                           Margin="0,12,12,0"
+                           ZIndex="15">
+                        <Label Text="✈️" FontSize="18" FontAttributes="Bold" TextColor="#fff7e7">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnDrawerToggle"/>
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Frame>
+
+                    <!-- Date Range Popup Overlay -->
+                    <Grid x:Name="DatePopupOverlayDesktop"
+                          IsVisible="{Binding Step, Converter={StaticResource EqualsConverter}, ConverterParameter=Dates}"
+                          BackgroundColor="#80000000"
+                          HorizontalOptions="FillAndExpand"
+                          VerticalOptions="FillAndExpand"
+                          ZIndex="99">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer/>
+                        </Grid.GestureRecognizers>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Frame CornerRadius="16" Padding="16" HasShadow="True" BackgroundColor="#fff7e7" HorizontalOptions="Center" VerticalOptions="Center" WidthRequest="520">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Select your trip dates" FontAttributes="Bold" FontSize="16"/>
+                                <Label Text="Start date must be after today; end date must be after start date." FontSize="12" TextColor="#666"/>
+                                <calendar:SfCalendar x:Name="TripCalendarDesktop"
+                                                     SelectionMode="Range"
+                                                     MinimumDate="{x:Static sys:DateTime.Today}"
+                                                     EnablePastDates="False"
+                                                     SelectionChanged="OnCalendarSelectionChanged"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </Grid>
+                </Grid>
+            </OnIdiom.Desktop>
+        </OnIdiom>
+    </ContentPage.Content>
+</ContentPage>

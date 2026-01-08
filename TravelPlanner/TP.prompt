@@ -1,0 +1,32 @@
+Consider your self as a 3 Year Experience in .NET MAUI and Create a complete, minimal, runnable .NET MAUI application that acts as a Travel Planner using Syncfusion SfAIAssistView, SfBottomSheet, and Framework Maps.
+
+Requirements:
+1. Show a Framework Map control at the top of the main page.
+2. At the bottom, overlay a floating button labeled "Build trip with AI". 
+   - The button should have a subtle animation (e.g., scale or bounce) with the gradient color purple and blue.
+3. When the button is clicked, open a persistent SfBottomSheet.
+   - Inside the bottom sheet, place an SfAIAssistView to guide the user step by step.
+
+Conversation flow in SfAIAssistView:
+- Step 1: Ask "Which place do you want to plan a trip to?" (user enters a location and enter).
+- Step 2: Ask for start date and end date.
+   - Dates must not be today or any past date.
+   - Show a calendar widget for date selection.
+- Step 3: Ask "What kind of trip is this?" with suggestions: Couple, Solo, Friends, Family.
+- Step 4: Ask "What are you interested in?" with more than 10 suggestion chips (e.g., Food, Hidden Places, Adventure, Shopping, Culture, Beaches, Mountains, Nightlife, History, Relaxation, etc.).
+- Step 5: Gather all inputs and query AI for recommendations:
+   - Provide a small description of the trip destination.
+   - Show top 5 places to visit in vertically scrollable cards.
+     - Each card must include: Image, Place Name, Address, Rating.
+   - Show recommended hotels in vertically scrollable cards.
+     - Each card must include: Image, Hotel Name, Address, Rating.
+   - Show recommended food spots in vertically scrollable cards.
+     - Each card must include: Image, Restaurant Name, Address, Rating.
+
+Then show a consolidated details in the Drawer which is open from right, show a hamburger symbol button to open it.
+
+UI Notes:
+- Use MVVM pattern for bindings.
+- Ensure SfBottomSheet remains visible and interactive.
+- Cards should be styled with rounded corners, shadows, and vertical scrolling.
+- All AI responses (places, hotels, food spots) should be dynamically populated into the cards.
